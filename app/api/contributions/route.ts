@@ -13,8 +13,9 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
     const limit = parseInt(searchParams.get('limit') || '10')
-    const search = searchParams.get('search') || ''
-    const status = searchParams.get('status')
+  const search = searchParams.get('search') || ''
+  const status = searchParams.get('status')
+  const type = searchParams.get('type')
     const memberId = searchParams.get('memberId')
 
     const skip = (page - 1) * limit
@@ -37,18 +38,26 @@ export async function GET(request: NextRequest) {
       where.OR = [
         { description: { contains: search, mode: 'insensitive' } },
         { reference: { contains: search, mode: 'insensitive' } },
-        { member: { 
-          OR: [
-            { firstName: { contains: search, mode: 'insensitive' } },
-            { lastName: { contains: search, mode: 'insensitive' } },
-            { memberCode: { contains: search, mode: 'insensitive' } }
-          ]
-        }}
+        {
+          member: {
+            is: {
+              OR: [
+                { firstName: { contains: search, mode: 'insensitive' } },
+                { lastName: { contains: search, mode: 'insensitive' } },
+                { memberCode: { contains: search, mode: 'insensitive' } }
+              ]
+            }
+          }
+        }
       ]
     }
 
     if (status) {
       where.status = status
+    }
+
+    if (type) {
+      where.type = type
     }
 
     const [contributions, total] = await Promise.all([
@@ -75,7 +84,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       contributions,
       stats: {
-        total: contributions.reduce((sum, c) => sum + c.amount, 0),
+        total: contributions.reduce((sum, c) => sum + Number(c.amount), 0),
         count: contributions.length
       },
       pagination: {

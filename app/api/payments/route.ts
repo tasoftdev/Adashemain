@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/config'
 import { prisma } from '@/lib/prisma'
+import type { Prisma } from '@prisma/client'
 import { paystack } from '@/lib/paystack'
 
 // GET /api/payments - Get payments with filters
@@ -104,7 +105,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const {
       memberId,
-      amount,
+      amount: rawAmount,
       description,
       type,
       category,
@@ -114,17 +115,31 @@ export async function POST(request: NextRequest) {
       metadata
     } = body
 
+    // Normalize and validate amount
+    const amount = Number(rawAmount)
+
+    // Normalize and validate email
+    const emailNormalized = typeof email === 'string' ? email.trim() : ''
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
     // Validation
-    if (!amount || !description || !type || !email) {
+    if (!amount || !description || !type || !emailNormalized) {
       return NextResponse.json(
         { error: 'Missing required fields: amount, description, type, email' },
         { status: 400 }
       )
     }
 
-    if (amount <= 0) {
+    if (!Number.isFinite(amount) || amount <= 0) {
       return NextResponse.json(
-        { error: 'Amount must be greater than 0' },
+        { error: 'Amount must be a valid number greater than 0' },
+        { status: 400 }
+      )
+    }
+
+    if (!emailRegex.test(emailNormalized)) {
+      return NextResponse.json(
+        { error: 'Please enter a valid email address' },
         { status: 400 }
       )
     }
@@ -151,16 +166,18 @@ export async function POST(request: NextRequest) {
     const payment = await prisma.payment.create({
       data: {
         memberId: targetMemberId,
-        amount: parseFloat(amount),
+        amount,
         currency,
         description,
         reference,
-        email,
+        email: emailNormalized,
         type,
         category,
         status: 'PENDING',
         gateway: 'paystack',
-        metadata: metadata ? JSON.stringify(metadata) : null
+        metadata: (metadata === null || metadata === undefined)
+          ? undefined
+          : (metadata as unknown as Prisma.InputJsonValue)
       },
       include: {
         member: {
@@ -176,8 +193,8 @@ export async function POST(request: NextRequest) {
 
     // Initialize payment with Paystack
     const paystackResponse = await paystack.initializePayment({
-      email,
-      amount: parseFloat(amount),
+      email: emailNormalized,
+      amount,
       currency,
       reference,
       callback_url,

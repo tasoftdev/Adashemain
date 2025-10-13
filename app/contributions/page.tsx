@@ -393,7 +393,7 @@ export default function ContributionsPage() {
             
             <PaymentComponent
               defaultData={{
-                type: 'contribution',
+                type: 'CONTRIBUTION',
                 amount: 5000
               }}
               onSuccess={(payment) => {

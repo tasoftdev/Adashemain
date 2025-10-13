@@ -379,7 +379,7 @@ return (
           <div className="flex items-center gap-3">
             <PaymentComponent
               defaultData={{
-                type: 'loan_repayment',
+                type: 'LOAN_REPAYMENT',
                 amount: 15000
               }}
               onSuccess={(payment) => {

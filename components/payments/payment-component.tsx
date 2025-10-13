@@ -109,6 +109,7 @@ export function PaymentComponent({
 
     const requestData = {
       ...paymentData,
+      email: (paymentData.email || '').trim(),
       callback_url: `${window.location.origin}/payments/callback`,
       metadata: {
         userId: session?.user?.id,
@@ -136,15 +137,8 @@ export function PaymentComponent({
         throw new Error(result.error || 'Failed to initialize payment')
       }
 
-      // Load Paystack script if not already loaded
-      if (!window.PaystackPop) {
-        const script = document.createElement('script')
-        script.src = 'https://js.paystack.co/v1/inline.js'
-        script.onload = () => openPaystackPopup(result)
-        document.head.appendChild(script)
-      } else {
-        openPaystackPopup(result)
-      }
+      // Prefer authorization_url + polling to avoid inline validation issues
+      openPaystackWindowAndPoll(result)
 
     } catch (error) {
       console.error('Payment initialization error:', error)
@@ -154,23 +148,58 @@ export function PaymentComponent({
     }
   }
 
-  const openPaystackPopup = (paymentResult: any) => {
-    const handler = window.PaystackPop.setup({
-      key: paymentResult.publicKey,
-      email: paymentData.email,
-      amount: paymentResult.paystack.amount,
-      currency: 'NGN',
-      ref: paymentResult.paystack.reference,
-      callback: (response: any) => {
-        verifyPayment(response.reference)
-      },
-      onClose: () => {
-        setIsLoading(false)
-        toast.info('Payment cancelled')
-      }
-    })
+  const openPaystackWindowAndPoll = (paymentResult: any) => {
+    const reference = paymentResult.paystack?.reference
+    const authUrl = paymentResult.paystack?.authorization_url
+    if (!reference || !authUrl) {
+      setIsLoading(false)
+      toast.error('Invalid payment response from server')
+      return
+    }
 
-    handler.openIframe()
+    // Open Paystack hosted page in a new tab
+    const win = window.open(authUrl, '_blank')
+
+    // Poll verification endpoint until success or timeout
+    const start = Date.now()
+    const timeoutMs = 2 * 60 * 1000 // 2 minutes
+    const intervalMs = 3000
+
+    const poll = async () => {
+      try {
+        const res = await fetch(`/api/payments/verify/${reference}`)
+        const data = await res.json()
+        if (res.ok && data.status === 'success') {
+          toast.success('Payment completed successfully!')
+          onSuccess?.(data.payment)
+          setIsOpen(false)
+          setIsLoading(false)
+          if (win && !win.closed) win.close()
+          // Reset form
+          setPaymentData({
+            amount: 0,
+            email: session?.user?.email || '',
+            description: '',
+            type: 'CONTRIBUTION'
+          })
+          return true
+        }
+      } catch (err) {
+        // ignore intermittent errors while polling
+      }
+      return false
+    }
+
+    const timer = setInterval(async () => {
+      const ok = await poll()
+      if (ok) {
+        clearInterval(timer)
+      } else if (Date.now() - start > timeoutMs) {
+        clearInterval(timer)
+        setIsLoading(false)
+        toast.info('Payment not confirmed yet. You can verify from history shortly.')
+      }
+    }, intervalMs)
   }
 
   const verifyPayment = async (reference: string) => {

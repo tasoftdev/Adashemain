@@ -500,7 +500,7 @@ export default function SavingsPage() {
             
             <PaymentComponent
               defaultData={{
-                type: 'savings_deposit',
+                type: 'SAVINGS_DEPOSIT',
                 amount: 10000
               }}
               onSuccess={(payment) => {

@@ -323,7 +323,7 @@ export default function PaymentsTestPage() {
                     
                     <PaymentComponent
                       defaultData={{
-                        type: 'contribution',
+                        type: 'CONTRIBUTION',
                         amount: 5000
                       }}
                       onSuccess={handlePaymentSuccess}
@@ -337,7 +337,7 @@ export default function PaymentsTestPage() {
 
                     <PaymentComponent
                       defaultData={{
-                        type: 'loan_repayment',
+                        type: 'LOAN_REPAYMENT',
                         amount: 15000
                       }}
                       onSuccess={handlePaymentSuccess}
@@ -351,7 +351,7 @@ export default function PaymentsTestPage() {
 
                     <PaymentComponent
                       defaultData={{
-                        type: 'savings_deposit',
+                        type: 'SAVINGS_DEPOSIT',
                         amount: 25000
                       }}
                       onSuccess={handlePaymentSuccess}
