@@ -79,10 +79,17 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error('Error fetching payments:', error)
-    return NextResponse.json(
-      { error: 'Failed to fetch payments' },
-      { status: 500 }
-    )
+    return NextResponse.json({
+      error: 'Failed to fetch payments',
+      details: error instanceof Error ? error.message : 'Unknown error',
+      payments: [],
+      pagination: {
+        page: 1,
+        limit: 10,
+        total: 0,
+        pages: 0
+      }
+    }, { status: 500 })
   }
 }
 
@@ -199,9 +206,10 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Error initializing payment:', error)
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to initialize payment' },
-      { status: 500 }
-    )
+    return NextResponse.json({
+      error: error instanceof Error ? error.message : 'Failed to initialize payment',
+      details: error instanceof Error ? error.stack : 'Unknown error occurred',
+      success: false
+    }, { status: 500 })
   }
 }

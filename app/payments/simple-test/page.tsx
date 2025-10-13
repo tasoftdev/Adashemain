@@ -88,19 +88,54 @@ export default function SimplePaymentTestPage() {
     setLogs([])
     
     try {
+      // First check environment variables
+      addLog('Checking environment variables...')
+      const envResponse = await fetch('/api/check-env')
+      const envText = await envResponse.text()
+      addLog(`Environment check: ${envText}`)
+      
+      if (envResponse.ok && envText) {
+        const envData = JSON.parse(envText)
+        if (envData.environment.DATABASE_URL === 'Missing') {
+          addLog('❌ DATABASE_URL is missing! Database connection will fail.')
+          addLog('💡 Please create a .env.local file with DATABASE_URL')
+          return
+        }
+      }
+      
       addLog('Testing database connection...')
       
+      // Test direct database connection
+      const dbResponse = await fetch('/api/test-db')
+      addLog(`Database test API: ${dbResponse.status}`)
+      
+      const dbText = await dbResponse.text()
+      addLog(`Database response: ${dbText}`)
+      
+      if (dbResponse.ok && dbText) {
+        const dbData = JSON.parse(dbText)
+        addLog(`✅ Database connected: ${JSON.stringify(dbData, null, 2)}`)
+      } else {
+        addLog(`❌ Database connection failed`)
+      }
+      
       // Test contributions API
+      addLog('Testing contributions API...')
       const contribResponse = await fetch('/api/contributions?limit=1')
       addLog(`Contributions API: ${contribResponse.status}`)
       
       const contribText = await contribResponse.text()
-      addLog(`Contributions response: ${contribText.substring(0, 100)}...`)
+      addLog(`Contributions response: ${contribText.substring(0, 200)}...`)
       
       if (!contribResponse.ok) {
         addLog(`❌ Contributions API failed`)
       } else {
-        addLog(`✅ Contributions API working`)
+        try {
+          const contribData = JSON.parse(contribText)
+          addLog(`✅ Contributions API working: ${JSON.stringify(contribData, null, 2)}`)
+        } catch (parseError) {
+          addLog(`❌ Contributions API returned invalid JSON: ${parseError}`)
+        }
       }
 
     } catch (error) {

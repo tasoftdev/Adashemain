@@ -90,7 +90,14 @@ export async function GET(request: NextRequest) {
     console.error('Error fetching contributions:', error)
     return NextResponse.json({ 
       error: 'Failed to fetch contributions',
-      details: error instanceof Error ? error.message : 'Unknown error'
+      details: error instanceof Error ? error.message : 'Unknown error',
+      contributions: [],
+      pagination: {
+        page: 1,
+        limit: 10,
+        total: 0,
+        totalPages: 0
+      }
     }, { status: 500 })
   }
 }
