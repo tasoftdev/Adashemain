@@ -87,13 +87,19 @@ export default function Home() {
               <div className="relative bg-gradient-to-br from-white to-blue-50 rounded-2xl p-8 shadow-2xl border border-white/20 backdrop-blur-sm">
                 <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-1 shadow-lg">
                   <div className="bg-white rounded-xl p-6">
-                    <Image 
-                      src="/logo.png" 
-                      alt="Adashe Dashboard Preview" 
-                      width={500} 
-                      height={350} 
-                      className="rounded-lg w-full h-auto transform hover:scale-105 transition duration-500"
-                    />
+                    <div className="bg-gradient-to-br from-slate-50 to-slate-100 p-6 rounded-lg min-h-[350px] flex items-center justify-center">
+                      <div className="text-center">
+                        <Image 
+                          src="/logo.svg" 
+                          alt="Adashe Logo" 
+                          width={80} 
+                          height={80} 
+                          className="mx-auto mb-4"
+                        />
+                        <h3 className="text-xl font-bold text-slate-800 mb-2">Dashboard Preview</h3>
+                        <p className="text-slate-600">Complete cooperative management system</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 
