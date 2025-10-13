@@ -95,7 +95,7 @@ const menuItems = [
   },
   {
     title: "Payouts",
-    url: "/payouts",
+    url: "/payout",
     icon: Wallet,
     color: "from-cyan-500 to-blue-500",
     description: "Manage payouts"

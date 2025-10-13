@@ -55,15 +55,21 @@ model Member {
   transactions  Transaction[]
   payouts       Payout[]
   
+  // Payment Relations
+  payments      Payment[]
+  payoutRequests PayoutRequest[]
+  
   // Streak Relations
   streaks           MemberStreak[]
   streakActivities  StreakActivity[]
   achievements      StreakAchievement[]
   leaderboards      StreakLeaderboard[]
 
+  // Conversation Relations
+  conversationParticipants ConversationParticipant[]
+  messages                 Message[]
+
   @@map("members")
-  ConversationParticipant ConversationParticipant[]
-  Message Message[]
 }
 
 // Enhanced Profile Model
@@ -212,20 +218,23 @@ model Payout {
 }
 
 model PayoutApproval {
-  id        String           @id @default(cuid())
-  payoutId  String
-  level     Int              // Approval level (1, 2, 3)
-  approvedBy String          // User ID
-  status    ApprovalStatus   
-  comments  String?
-  approvedAt DateTime?
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  id              String           @id @default(cuid())
+  payoutId        String?          // For legacy Payout model
+  payoutRequestId String?          // For new PayoutRequest model
+  level           Int              // Approval level (1, 2, 3)
+  approvedBy      String           // User ID
+  status          ApprovalStatus   
+  comments        String?
+  approvedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
   // Relations
-  payout Payout @relation(fields: [payoutId], references: [id], onDelete: Cascade)
+  payout        Payout?        @relation(fields: [payoutId], references: [id], onDelete: Cascade)
+  payoutRequest PayoutRequest? @relation(fields: [payoutRequestId], references: [id], onDelete: Cascade)
 
   @@unique([payoutId, level])
+  @@unique([payoutRequestId, level])
   @@map("payout_approvals")
 }
 
@@ -782,4 +791,154 @@ model StreakLeaderboard {
   @@unique([memberId, streakType, period])
   @@index([streakType, period, rank])
   @@map("streak_leaderboards")
+}
+
+// Payment System Models
+model Payment {
+  id                String            @id @default(cuid())
+  memberId          String?
+  amount            Decimal           @db.Decimal(10, 2)
+  currency          String            @default("NGN")
+  description       String
+  reference         String            @unique
+  paystackReference String?           @unique
+  
+  // Payment Details
+  email             String
+  status            PaymentStatus     @default(PENDING)
+  gateway           String            @default("paystack")
+  channel           String?           // card, bank, ussd, qr, mobile_money
+  
+  // Paystack Response Data
+  authorization     Json?             // Authorization details from Paystack
+  customer          Json?             // Customer details from Paystack
+  gatewayResponse   String?
+  paidAt            DateTime?
+  
+  // Internal Processing
+  processedAt       DateTime?
+  verifiedAt        DateTime?
+  
+  // Relations
+  type              PaymentType
+  category          String?           // contribution, savings, loan_repayment, etc.
+  
+  // Metadata
+  metadata          Json?             // Additional payment data
+  fees              Decimal?          @db.Decimal(10, 2)
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  // Relations
+  member            Member?           @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  transactions      PaymentTransaction[]
+
+  @@map("payments")
+}
+
+model PaymentTransaction {
+  id                String            @id @default(cuid())
+  paymentId         String
+  transactionId     String?           // Related transaction (contribution, savings, etc.)
+  transactionType   String            // contribution, savings_deposit, loan_payment, etc.
+  
+  amount            Decimal           @db.Decimal(10, 2)
+  status            TransactionStatus @default(PENDING)
+  processedAt       DateTime?
+  
+  // Error handling
+  errorMessage      String?
+  retryCount        Int               @default(0)
+  maxRetries        Int               @default(3)
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  // Relations
+  payment           Payment           @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+
+  @@map("payment_transactions")
+}
+
+model PayoutRequest {
+  id                String            @id @default(cuid())
+  memberId          String
+  amount            Decimal           @db.Decimal(10, 2)
+  currency          String            @default("NGN")
+  description       String
+  reason            String?
+  
+  // Bank Details
+  accountName       String
+  accountNumber     String
+  bankCode          String
+  bankName          String
+  
+  // Paystack Details
+  recipientCode     String?           // Paystack transfer recipient code
+  transferCode      String?           // Paystack transfer code
+  paystackReference String?           @unique
+  
+  // Status and Processing
+  status            PayoutStatus      @default(PENDING)
+  reference         String            @unique
+  requestedBy       String            // User ID who requested
+  approvedBy        String?           // User ID who approved
+  processedBy       String?           // User ID who processed
+  
+  // Dates
+  requestDate       DateTime          @default(now())
+  approvedDate      DateTime?
+  processedDate     DateTime?
+  completedDate     DateTime?
+  
+  // Approval System
+  requiresApproval  Boolean           @default(true)
+  approvalLevel     Int               @default(1)
+  approvals         PayoutApproval[]
+  
+  // Error handling
+  errorMessage      String?
+  retryCount        Int               @default(0)
+  maxRetries        Int               @default(3)
+  
+  // Metadata
+  metadata          Json?
+  fees              Decimal?          @db.Decimal(10, 2)
+  
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  // Relations
+  member            Member            @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@map("payout_requests")
+}
+
+model Bank {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  slug      String?
+  country   String   @default("nigeria")
+  currency  String   @default("NGN")
+  type      String?  // commercial, microfinance, etc.
+  isActive  Boolean  @default(true)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("banks")
+}
+
+// Additional Payment Enums
+enum PaymentType {
+  CONTRIBUTION
+  SAVINGS_DEPOSIT
+  LOAN_REPAYMENT
+  REGISTRATION_FEE
+  SERVICE_FEE
+  PENALTY_PAYMENT
+  OTHER
 }
