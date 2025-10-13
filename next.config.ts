@@ -22,18 +22,7 @@ const nextConfig: NextConfig = {
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
-  experimental: {
-    serverComponentsExternalPackages: ['@prisma/client'],
-  },
-  // Ensure static files are served properly
-  async rewrites() {
-    return [
-      {
-        source: '/static/:path*',
-        destination: '/public/:path*',
-      },
-    ]
-  },
+
 };
 
 

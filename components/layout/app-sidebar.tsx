@@ -101,6 +101,13 @@ const menuItems = [
     description: "Manage payouts"
   },
   {
+    title: "Payment Test",
+    url: "/payments/test",
+    icon: Zap,
+    color: "from-yellow-500 to-orange-500",
+    description: "Test payment system"
+  },
+  {
     title: "Streaks",
     url: "/streaks",
     icon: Flame,

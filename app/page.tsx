@@ -12,7 +12,7 @@ export default function Home() {
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl blur opacity-75 group-hover:opacity-100 transition duration-300"></div>
               <Image 
-                src="/logo.png" 
+                src="/logo.svg" 
                 alt="Adashe" 
                 width={48} 
                 height={48} 
@@ -88,7 +88,7 @@ export default function Home() {
                 <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-1 shadow-lg">
                   <div className="bg-white rounded-xl p-6">
                     <Image 
-                      src="/app/public/logo.png" 
+                      src="/logo.png" 
                       alt="Adashe Dashboard Preview" 
                       width={500} 
                       height={350} 

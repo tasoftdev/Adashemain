@@ -1,0 +1,22 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#3B82F6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8B5CF6;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background Circle -->
+  <circle cx="24" cy="24" r="22" fill="url(#logoGradient)" stroke="#ffffff" stroke-width="2"/>
+  
+  <!-- Cooperative Symbol - Interlocked Circles representing unity -->
+  <circle cx="18" cy="20" r="6" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  <circle cx="30" cy="20" r="6" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  <circle cx="24" cy="28" r="6" fill="none" stroke="#ffffff" stroke-width="2.5"/>
+  
+  <!-- Central Dot -->
+  <circle cx="24" cy="24" r="2" fill="#ffffff"/>
+  
+  <!-- Letter A -->
+  <text x="24" y="38" font-family="system-ui, -apple-system, sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#ffffff">A</text>
+</svg>
