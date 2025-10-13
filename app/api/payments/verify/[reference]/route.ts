@@ -7,7 +7,7 @@ import { paystack } from '@/lib/paystack'
 // GET /api/payments/verify/[reference] - Verify payment
 export async function GET(
   request: NextRequest,
-  { params }: { params: { reference: string } }
+  { params }: { params: Promise<{ reference: string }> }
 ) {
   try {
     const session = await getServerSession(authOptions)
@@ -15,7 +15,7 @@ export async function GET(
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { reference } = params
+    const { reference } = await params
 
     // Find payment in database
     const payment = await prisma.payment.findUnique({
