@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
@@ -46,11 +46,21 @@ export function PaymentComponent({
   const [isLoading, setIsLoading] = useState(false)
   const [paymentData, setPaymentData] = useState<PaymentData>({
     amount: 0,
-    email: session?.user?.email || '',
+    email: '',
     description: '',
     type: 'CONTRIBUTION',
     ...defaultData
   })
+
+  // Update email when session loads
+  useEffect(() => {
+    if (session?.user?.email && !paymentData.email) {
+      setPaymentData(prev => ({
+        ...prev,
+        email: session.user.email
+      }))
+    }
+  }, [session?.user?.email, paymentData.email])
 
   const paymentTypes = [
     { value: 'CONTRIBUTION', label: 'Monthly Contribution' },
@@ -70,18 +80,25 @@ export function PaymentComponent({
   }
 
   const validatePayment = (): boolean => {
+    console.log('Validating payment data:', paymentData)
+    
     if (!paymentData.amount || paymentData.amount <= 0) {
+      console.error('Invalid amount:', paymentData.amount)
       toast.error('Please enter a valid amount')
       return false
     }
     if (!paymentData.email) {
+      console.error('Missing email:', paymentData.email)
       toast.error('Email is required')
       return false
     }
     if (!paymentData.description) {
+      console.error('Missing description:', paymentData.description)
       toast.error('Payment description is required')
       return false
     }
+    
+    console.log('Payment validation passed')
     return true
   }
 
@@ -90,6 +107,17 @@ export function PaymentComponent({
 
     setIsLoading(true)
 
+    const requestData = {
+      ...paymentData,
+      callback_url: `${window.location.origin}/payments/callback`,
+      metadata: {
+        userId: session?.user?.id,
+        ...paymentData.metadata
+      }
+    }
+
+    console.log('Initializing payment with data:', requestData)
+
     try {
       // Initialize payment with backend
       const response = await fetch('/api/payments', {
@@ -97,19 +125,14 @@ export function PaymentComponent({
         headers: {
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          ...paymentData,
-          callback_url: `${window.location.origin}/payments/callback`,
-          metadata: {
-            userId: session?.user?.id,
-            ...paymentData.metadata
-          }
-        })
+        body: JSON.stringify(requestData)
       })
 
       const result = await response.json()
+      console.log('Payment API response:', result)
 
       if (!response.ok) {
+        console.error('Payment API error:', result)
         throw new Error(result.error || 'Failed to initialize payment')
       }
 

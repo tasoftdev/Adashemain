@@ -55,6 +55,7 @@ import {
   Wallet,
 } from "lucide-react"
 import { SavingsRowSkeleton } from "@/components/ui/skeletons"
+import { PaymentComponent, PayoutComponent } from "@/components/payments"
 import { toast } from "sonner"
 
 // Types
@@ -496,6 +497,47 @@ export default function SavingsPage() {
               <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
+            
+            <PaymentComponent
+              defaultData={{
+                type: 'savings_deposit',
+                amount: 10000
+              }}
+              onSuccess={(payment) => {
+                toast.success(`Savings deposit of ₦${payment.amount.toLocaleString()} completed!`)
+                fetchSavingsAccounts()
+              }}
+              onError={(error) => {
+                toast.error(`Payment failed: ${error}`)
+              }}
+              trigger={
+                <Button className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
+                  <PiggyBank className="w-4 h-4 mr-2" />
+                  Make Deposit
+                </Button>
+              }
+            />
+            
+            <PayoutComponent
+              defaultData={{
+                amount: 5000,
+                description: 'Savings withdrawal'
+              }}
+              onSuccess={(payout) => {
+                toast.success(`Withdrawal request for ₦${payout.amount.toLocaleString()} submitted!`)
+                fetchSavingsAccounts()
+              }}
+              onError={(error) => {
+                toast.error(`Withdrawal request failed: ${error}`)
+              }}
+              trigger={
+                <Button className="bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
+                  <Wallet className="w-4 h-4 mr-2" />
+                  Request Withdrawal
+                </Button>
+              }
+            />
+            
             <Dialog open={withdrawalDialogOpen} onOpenChange={setWithdrawalDialogOpen}>
               <DialogTrigger asChild>
                 <Button 

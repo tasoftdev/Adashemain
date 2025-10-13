@@ -52,6 +52,7 @@ import {
   Zap,
 } from "lucide-react"
 import { ContributionRowSkeleton } from "@/components/ui/skeletons"
+import { PaymentComponent } from "@/components/payments"
 import { toast } from "sonner"
 
 // Types
@@ -149,12 +150,28 @@ export default function ContributionsPage() {
       if (typeFilter !== 'ALL') params.append('type', typeFilter)
 
       const response = await fetch(`/api/contributions?${params}`)
-      if (!response.ok) throw new Error('Failed to fetch contributions')
       
-      const data: ContributionsResponse = await response.json()
-      setContributions(data.contributions)
-      setStats(data.stats)
-      setPagination(data.pagination)
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('API Error Response:', errorText)
+        throw new Error(`Failed to fetch contributions: ${response.status} ${response.statusText}`)
+      }
+      
+      const responseText = await response.text()
+      console.log('API Response Text:', responseText)
+      
+      let data: ContributionsResponse
+      try {
+        data = JSON.parse(responseText)
+      } catch (parseError) {
+        console.error('JSON Parse Error:', parseError)
+        console.error('Response was:', responseText)
+        throw new Error('Invalid JSON response from server')
+      }
+      
+      setContributions(data.contributions || [])
+      setStats(data.stats || { total: 0, count: 0 })
+      setPagination(data.pagination || { page: 1, limit: 10, total: 0, totalPages: 0 })
     } catch (error) {
       console.error('Error fetching contributions:', error)
       toast.error("Failed to load contributions")
@@ -201,8 +218,16 @@ export default function ContributionsPage() {
       })
 
       if (!response.ok) {
-        const error = await response.json()
-        throw new Error(error.error || 'Failed to create contribution')
+        let errorMessage = `Failed to create contribution: ${response.status}`
+        try {
+          const errorText = await response.text()
+          console.error('POST Error Response:', errorText)
+          const errorData = JSON.parse(errorText)
+          errorMessage = errorData.error || errorMessage
+        } catch (parseError) {
+          console.error('Could not parse error response:', parseError)
+        }
+        throw new Error(errorMessage)
       }
 
       toast.success("Contribution added successfully!")
@@ -365,6 +390,27 @@ export default function ContributionsPage() {
               <Download className="h-4 w-4 mr-2" />
               Export
             </Button>
+            
+            <PaymentComponent
+              defaultData={{
+                type: 'contribution',
+                amount: 5000
+              }}
+              onSuccess={(payment) => {
+                toast.success(`Contribution payment of ₦${payment.amount.toLocaleString()} completed!`)
+                fetchContributions()
+              }}
+              onError={(error) => {
+                toast.error(`Payment failed: ${error}`)
+              }}
+              trigger={
+                <Button className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
+                  <Zap className="w-4 h-4 mr-2" />
+                  Pay Contribution
+                </Button>
+              }
+            />
+            
             <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
               <DialogTrigger asChild>
                 <Button className="bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 text-white shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">

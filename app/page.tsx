@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 
 
@@ -11,8 +10,8 @@ export default function Home() {
           <Link href="/" className="flex items-center gap-3 group">
             <div className="relative">
               <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl blur opacity-75 group-hover:opacity-100 transition duration-300"></div>
-              <Image 
-                src="/logo.svg" 
+              <img 
+                src="/images/logo.png" 
                 alt="Adashe" 
                 width={48} 
                 height={48} 
@@ -89,8 +88,8 @@ export default function Home() {
                   <div className="bg-white rounded-xl p-6">
                     <div className="bg-gradient-to-br from-slate-50 to-slate-100 p-6 rounded-lg min-h-[350px] flex items-center justify-center">
                       <div className="text-center">
-                        <Image 
-                          src="/logo.svg" 
+                        <img 
+                          src="/images/logo.png" 
                           alt="Adashe Logo" 
                           width={80} 
                           height={80} 

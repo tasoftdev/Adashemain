@@ -57,6 +57,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { PaymentComponent } from "@/components/payments"
 import { toast } from "sonner"
 
 // Helper function to get user initials
@@ -374,7 +375,29 @@ return (
               Manage loan applications, disbursements, and repayments.
             </p>
           </div>
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+          
+          <div className="flex items-center gap-3">
+            <PaymentComponent
+              defaultData={{
+                type: 'loan_repayment',
+                amount: 15000
+              }}
+              onSuccess={(payment) => {
+                toast.success(`Loan repayment of ₦${payment.amount.toLocaleString()} completed!`)
+                fetchLoans()
+              }}
+              onError={(error) => {
+                toast.error(`Payment failed: ${error}`)
+              }}
+              trigger={
+                <Button className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5">
+                  <CreditCard className="w-4 h-4 mr-2" />
+                  Make Repayment
+                </Button>
+              }
+            />
+            
+            <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
               <Button>
                 <Plus className="w-4 h-4 mr-2" />

@@ -41,7 +41,9 @@ import {
   SavingsGrowthChart 
 } from "@/components/charts"
 import { StreakSummary } from "@/components/streaks/streak-summary"
+import { PaymentComponent, PayoutComponent } from "@/components/payments"
 import { useDashboard } from "@/hooks/useDashboard"
+import { toast } from "sonner"
 
 function DashboardContent() {
   const { data, isLoading, error, refetch } = useDashboard()
@@ -440,6 +442,52 @@ function DashboardContent() {
                 </div>
               </Button>
             </Link>
+
+            <PaymentComponent
+              defaultData={{
+                type: 'contribution',
+                amount: 5000
+              }}
+              onSuccess={(payment) => {
+                toast.success(`Payment of ₦${payment.amount.toLocaleString()} completed successfully!`)
+                refetch()
+              }}
+              onError={(error) => {
+                toast.error(`Payment failed: ${error}`)
+              }}
+              trigger={
+                <Button className="w-full justify-start py-6 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 border-0">
+                  <Zap className="h-5 w-5 mr-3" />
+                  <div className="text-left">
+                    <div className="font-semibold">Make Payment</div>
+                    <div className="text-sm opacity-90 font-normal">Pay contributions, loans, or savings</div>
+                  </div>
+                </Button>
+              }
+            />
+
+            <PayoutComponent
+              defaultData={{
+                amount: 10000,
+                description: 'Emergency withdrawal'
+              }}
+              onSuccess={(payout) => {
+                toast.success(`Payout request for ₦${payout.amount.toLocaleString()} submitted successfully!`)
+                refetch()
+              }}
+              onError={(error) => {
+                toast.error(`Payout request failed: ${error}`)
+              }}
+              trigger={
+                <Button className="w-full justify-start py-6 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 border-0">
+                  <Target className="h-5 w-5 mr-3" />
+                  <div className="text-left">
+                    <div className="font-semibold">Request Payout</div>
+                    <div className="text-sm opacity-90 font-normal">Submit withdrawal request</div>
+                  </div>
+                </Button>
+              }
+            />
 
             <Link href="/reports">
               <Button className="w-full justify-start py-6 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 border-0">
