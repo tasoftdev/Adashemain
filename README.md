@@ -123,44 +123,39 @@ Ensure you have the following installed:
 
 ### Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Syipmong/adashe.git
-   cd adashe
-   ```
 
-2. **Install dependencies**
+1. **Install dependencies**
    ```bash
    npm install
    # or
    yarn install
    ```
 
-3. **Set up environment variables**
+2. **Set up environment variables**
    ```bash
    cp .env.example .env.local
    ```
    Then configure your environment variables (see [Environment Variables](#environment-variables))
 
-4. **Set up the database**
+3. **Set up the database**
    ```bash
    npx prisma migrate dev
    npx prisma generate
    ```
 
-5. **Seed the database (optional)**
+4. **Seed the database (optional)**
    ```bash
    npx prisma db seed
    ```
 
-6. **Start the development server**
+5. **Start the development server**
    ```bash
    npm run dev
    # or
    yarn dev
    ```
 
-7. **Open your browser**
+6. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
 ## 🗄️ Database Setup

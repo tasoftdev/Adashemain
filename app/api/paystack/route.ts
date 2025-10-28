@@ -3,7 +3,6 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth/config'
 import { paystack } from '@/lib/paystack'
 
-// GET /api/paystack/banks - Get list of banks
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
@@ -27,7 +26,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/paystack/resolve-account - Resolve bank account
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
